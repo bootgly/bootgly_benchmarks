@@ -124,7 +124,7 @@ return new class (
     */
    public function load (string $loadsDir): void
    {
-      $this->loads = Loads::loadPhp($loadsDir);
+      $this->loads = Loads::load($loadsDir);
    }
    /**
     * Resolve the client worker count.

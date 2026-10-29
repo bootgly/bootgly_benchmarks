@@ -314,6 +314,23 @@ Legacy artifacts that record only `db-pool-max`, without
 `db-pool-comparability=capability-validated-v1`, therefore do not prove effective
 parity by themselves.
 
+> **Keep PostgreSQL off Docker's userland `docker-proxy`.** A database container
+> published on `127.0.0.1` (`-p 127.0.0.1:5432:5432`) routes every query through
+> `docker-proxy`, a userland relay that burns CPU on the same machine as the
+> servers under test. Run the container with `--network host`, listening on
+> `127.0.0.1` only, or point `DB_HOST` at the container's bridge IP
+> (`docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' <container>`):
+>
+> ```bash
+> docker run -d --name bootgly-pg --network host \
+>   -e POSTGRES_DB=bootgly -e POSTGRES_USER=postgres -e POSTGRES_HOST_AUTH_METHOD=trust \
+>   postgres:16 -c listen_addresses=127.0.0.1 -c max_connections=512
+> ```
+>
+> Measured on 2026-10-28 at 20 server workers: removing the proxy moved Swoole's
+> `/db` from 88.9k to 166.6k req/s and Bootgly's from 108.4k to 121.3k req/s — the
+> proxy distorts the comparison itself, not only the absolute numbers.
+
 > **`/updates` at very high worker counts is not yet characterized.** On a many-core host (e.g.
 > 48 server-workers / 96 threads) Bootgly's `/updates` can collapse to a few hundred req/s:
 > concurrent batched `UPDATE`s deadlock in PostgreSQL (~1 s `deadlock_timeout` stalls; confirmed

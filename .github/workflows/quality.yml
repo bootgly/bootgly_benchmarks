@@ -191,6 +191,7 @@ jobs:
             ../bootgly_benchmarks/runners/WorkerSweep.php \
             ../bootgly_benchmarks/runners/TCP_Client.php \
             ../bootgly_benchmarks/runners/HTTP_Client.php \
+            ../bootgly_benchmarks/runners/DNS_Client.php \
             ../bootgly_benchmarks/HTTP_Server_CLI/DatabaseParity.php \
             ../bootgly_benchmarks/HTTP_Server_CLI/opponents/amphp/amphp.php \
             ../bootgly_benchmarks/HTTP_Server_CLI/bootables/WorkerEvidence.php \

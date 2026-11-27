@@ -22,6 +22,7 @@ Benchmarks | Interface | Result
 [TCP Server CLI][BENCHMARK_05] | WPI | Raw socket-level throughput (accept, read, write, close) — no HTTP routing/middleware. Loads: echo + raw HTTP
 [UDP Server CLI][BENCHMARK_06] | WPI | Raw datagram echo throughput — no TCP framing. One datagram in → one echoed out
 [WS Server CLI][BENCHMARK_07] | WPI | Persistent WebSocket connections (RFC 6455 / 7692) driven by Bootgly's own WS client, so one run exercises both sides. Loads: echo, broadcast fan-out, handshake rate
+[DNS Client CLI][BENCHMARK_08] | WPI | Async resolver vs PHP's native lookups (libc) against a loopback fake nameserver, idle and under CPU load: lookup, dial, search-list timeout, 50 lookups at once
 
 <!-- Links -->
 [BENCHMARK_01]: https://github.com/bootgly/bootgly_benchmarks/tree/main/Progress_Bar/README.md
@@ -31,6 +32,7 @@ Benchmarks | Interface | Result
 [BENCHMARK_05]: https://github.com/bootgly/bootgly_benchmarks/tree/main/TCP_Server_CLI/README.md
 [BENCHMARK_06]: https://github.com/bootgly/bootgly_benchmarks/tree/main/UDP_Server_CLI/README.md
 [BENCHMARK_07]: https://github.com/bootgly/bootgly_benchmarks/tree/main/WS_Server_CLI/README.md
+[BENCHMARK_08]: https://github.com/bootgly/bootgly_benchmarks/tree/main/DNS_Client_CLI/README.md
 
 ---
 
@@ -106,6 +108,7 @@ Available cases:
 ./bootgly test benchmark TCP_Server_CLI
 ./bootgly test benchmark UDP_Server_CLI
 ./bootgly test benchmark WS_Server_CLI
+./bootgly test benchmark DNS_Client_CLI
 ./bootgly test benchmark Progress_Bar
 ./bootgly test benchmark Template_Engine
 ./bootgly test benchmark Cache
@@ -132,6 +135,7 @@ Every run needs `--loads=<set>:<selector>`. The selector is 1-based: `N`, `A..B`
 | | `connect` | 1 | Upgrade-handshake rate |
 | `TCP_Server_CLI` | `default` | 2 | Raw socket echo + raw HTTP |
 | `UDP_Server_CLI` | `default` | 1 | Datagram echo |
+| `DNS_Client_CLI` | `default` | 5 | Resolver latency, Bootgly vs PHP native: as-is lookup, search-list timeout then as-is (0.3 s, 1 s per try), dial by name, 50 lookups at once (`--burners=0,2,4` adds CPU load) |
 | `Cache` | `default` | — | One shared workload (`scenarios.php`) run identically by every driver |
 | `Progress_Bar` | `default` | — | Single render workload |
 | `Template_Engine` | `default` | — | Single render workload |
@@ -182,6 +186,7 @@ The benchmark framework lives in `bootgly/Bootgly/ACI/Tests/Benchmark/` and prov
   |--------|----------|----------|
   | Code | `code` | Local code execution (time + memory) |
   | TCP_Client | `tcp_client` | HTTP load testing via Bootgly's TCP client |
+  | DNS_Client | `dns_client` | Resolver lookup latency (percentiles, per-try budget misses, optional CPU burners) |
 - **Load** — a request distribution script (PHP for TCP_Client)
 
 Each benchmark case has a `autoboot.php` entry-point that selects a runner, configures it, and registers opponents.

@@ -156,26 +156,26 @@ Run artifacts (marks, per-load samples, child logs) land in
 > and 64 busy processes). Opponents run one after the other in each round.
 
 The **Bootgly vs PHP** column compares the p50 times: `+` means Bootgly took
-longer (slower), `−` that it took less (faster).
+longer (slower), `−` that it took less (faster). 🏆 marks the faster p50.
 
 **Single lookup and dial** — `lookup` p50 / p99 / max:
 
 | Load | Burners/core | Bootgly | PHP | Bootgly vs PHP |
 |------|-------------:|---------|-----|---------------:|
-| As-is lookup | 0 | 0.39 / 2.40 / 3.10 ms | 0.10 / 0.73 / 1.13 ms | +281% (3.8× slower) |
-| | 2 | 0.81 / 8.37 / 14.81 ms | 0.19 / 3.81 / 7.66 ms | +326% (4.3× slower) |
-| | 4 | 1.35 / 11.43 / 15.36 ms | 0.23 / 8.82 / 14.45 ms | +484% (5.8× slower) |
-| Dial by name | 0 | 0.46 / 2.00 / 3.50 ms | 0.22 / 1.02 / 2.03 ms | +110% (2.1× slower) |
-| | 2 | 1.58 / 9.29 / 14.71 ms | 0.54 / 5.80 / 8.03 ms | +193% (2.9× slower) |
-| | 4 | 1.96 / 11.27 / 12.86 ms | 0.39 / 5.02 / 9.51 ms | +402% (5.0× slower) |
+| As-is lookup | 0 | 0.39 / 2.40 / 3.10 ms | 0.10 / 0.73 / 1.13 ms 🏆 | +281% (3.8× slower) |
+| | 2 | 0.81 / 8.37 / 14.81 ms | 0.19 / 3.81 / 7.66 ms 🏆 | +326% (4.3× slower) |
+| | 4 | 1.35 / 11.43 / 15.36 ms | 0.23 / 8.82 / 14.45 ms 🏆 | +484% (5.8× slower) |
+| Dial by name | 0 | 0.46 / 2.00 / 3.50 ms | 0.22 / 1.02 / 2.03 ms 🏆 | +110% (2.1× slower) |
+| | 2 | 1.58 / 9.29 / 14.71 ms | 0.54 / 5.80 / 8.03 ms 🏆 | +193% (2.9× slower) |
+| | 4 | 1.96 / 11.27 / 12.86 ms | 0.39 / 5.02 / 9.51 ms 🏆 | +402% (5.0× slower) |
 
 **50 lookups at once, 20 ms answers** — whole batch p50 / p99:
 
 | Burners/core | Bootgly | PHP | Bootgly vs PHP |
 |-------------:|---------|-----|---------------:|
-| 0 | 30.9 / 33.3 ms | 1.027 / 1.039 s | −97% (33× faster) |
-| 2 | 85.2 / 121.0 ms | 1.071 / 1.119 s | −92% (12.6× faster) |
-| 4 | 120.2 / 149.5 ms | 1.144 / 1.208 s | −89% (9.5× faster) |
+| 0 | 30.9 / 33.3 ms 🏆 | 1.027 / 1.039 s | −97% (33× faster) |
+| 2 | 85.2 / 121.0 ms 🏆 | 1.071 / 1.119 s | −92% (12.6× faster) |
+| 4 | 120.2 / 149.5 ms 🏆 | 1.144 / 1.208 s | −89% (9.5× faster) |
 
 **Search timeout, then as-is** — the `as-is` answer p50 / p99 / max, and the
 dropped try's worst overshoot past its budget (`lead` max − per try):
@@ -185,9 +185,9 @@ dropped try's worst overshoot past its budget (`lead` max − per try):
 | 0.3 s | 0 | 0.42 / 2.56 / 3.04 ms | 2.0 ms | — | — | — |
 | | 2 | 0.47 / 3.50 / 4.36 ms | 4.6 ms | — | — | — |
 | | 4 | 0.47 / 4.87 / 6.34 ms | 6.5 ms | — | — | — |
-| 1 s | 0 | 0.74 / 2.00 / 2.00 ms | 2 ms | 0.29 / 1.95 / 1.95 ms | 2 ms | +159% (2.6× slower) |
-| | 2 | 1.09 / 4.40 / 4.40 ms | 3 ms | 0.39 / 3.01 / 3.01 ms | 9 ms | +178% (2.8× slower) |
-| | 4 | 1.21 / 7.87 / 7.87 ms | 4 ms | 0.31 / 5.86 / 5.86 ms | 10 ms | +288% (3.9× slower) |
+| 1 s | 0 | 0.74 / 2.00 / 2.00 ms | 2 ms | 0.29 / 1.95 / 1.95 ms 🏆 | 2 ms | +159% (2.6× slower) |
+| | 2 | 1.09 / 4.40 / 4.40 ms | 3 ms | 0.39 / 3.01 / 3.01 ms 🏆 | 9 ms | +178% (2.8× slower) |
+| | 4 | 1.21 / 7.87 / 7.87 ms | 4 ms | 0.31 / 5.86 / 5.86 ms 🏆 | 10 ms | +288% (3.9× slower) |
 
 **Per-try budget misses: none.** No sample of any load, opponent or round had
 an as-is try past 0.3 s, let alone 1 s, and every sample came back answered.

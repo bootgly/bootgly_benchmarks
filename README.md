@@ -23,6 +23,7 @@ Benchmarks | Interface | Result
 [UDP Server CLI][BENCHMARK_06] | WPI | Raw datagram echo throughput — no TCP framing. One datagram in → one echoed out
 [WS Server CLI][BENCHMARK_07] | WPI | Persistent WebSocket connections (RFC 6455 / 7692) driven by Bootgly's own WS client, so one run exercises both sides. Loads: echo, broadcast fan-out, handshake rate
 [DNS Client CLI][BENCHMARK_08] | WPI | Async resolver vs PHP's native lookups (libc) against a loopback fake nameserver, idle and under CPU load: lookup, dial, search-list timeout, 50 lookups at once
+[Laravel Rust][BENCHMARK_09] | WPI | vs Laravel Rust 0.1.0 (compiled Rust), same Chirper API + MySQL: ≈ 3.5x the req/s on `/plaintext` and `/json`; Laravel Rust leads the MySQL API by 17.5% (8 CPUs)
 
 <!-- Links -->
 [BENCHMARK_01]: https://github.com/bootgly/bootgly_benchmarks/tree/main/Progress_Bar/README.md
@@ -33,6 +34,7 @@ Benchmarks | Interface | Result
 [BENCHMARK_06]: https://github.com/bootgly/bootgly_benchmarks/tree/main/UDP_Server_CLI/README.md
 [BENCHMARK_07]: https://github.com/bootgly/bootgly_benchmarks/tree/main/WS_Server_CLI/README.md
 [BENCHMARK_08]: https://github.com/bootgly/bootgly_benchmarks/tree/main/DNS_Client_CLI/README.md
+[BENCHMARK_09]: https://github.com/bootgly/bootgly_benchmarks/tree/main/Laravel_Rust/README.md
 
 ---
 

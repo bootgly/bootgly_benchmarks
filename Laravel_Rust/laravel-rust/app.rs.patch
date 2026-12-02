@@ -1,0 +1,28 @@
+diff --git a/laravel-rust/src/app.rs b/laravel-rust/src/app.rs
+index 4233b2b..fcf3b36 100644
+--- a/laravel-rust/src/app.rs
++++ b/laravel-rust/src/app.rs
+@@ -3,6 +3,11 @@ use laravel::foundation::ApplicationBuilder;
+ 
+ use crate::routes;
+ 
++#[derive(serde::Serialize)]
++struct Message {
++    message: &'static str,
++}
++
+ pub fn configure() -> ApplicationBuilder {
+     Application::configure()
+         .with_migrations(laravel::db::migrations!("database/migrations"))
+@@ -12,6 +17,11 @@ pub fn configure() -> ApplicationBuilder {
+                 .api_prefix("/api/v1")
+                 .routes(|route| {
+                     route.get("/up", async || laravel::http::StatusCode::OK);
++                    // Added for the local Bootgly comparison (TechEmpower-style).
++                    route.get("/plaintext", async || "Hello, World!");
++                    route.get("/json", async || {
++                        laravel::prelude::Json(Message { message: "Hello, World!" })
++                    });
+                 });
+         })
+ }

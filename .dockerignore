@@ -25,6 +25,9 @@
 **/node_modules
 **/bootables/roadrunner/rr
 **/bootables/*/frankenphp
+# ! Git-ignored there, so CI never sees them: a host lock would pin a local
+#   build to whatever that host last resolved (e.g. a stale roadrunner-cli 2.x).
+HTTP_Server_CLI/bootables/*/composer.lock
 
 # ? Local state and recorded output: not inputs to a build. The bootable
 #   caches matter beyond size: Laravel loads `bootstrap/cache/routes-v7.php`

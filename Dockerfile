@@ -169,7 +169,9 @@ RUN if [ "$WITH_WORKERMAN" = "1" ]; then set -eux; \
       cd "$BOOTABLES/workerman"; composer install --no-interaction --no-progress --no-dev; \
     fi
 
-# ! RoadRunner — composer vendor + the `rr` Go binary
+# ! RoadRunner — composer vendor + the `rr` Go binary. `get-binary` needs
+#   spiral/roadrunner-cli ^3.1 (bootable composer.json): 2.x skips only `.deb`
+#   assets and grabs the `.rpm` RoadRunner 3.3.1+ publishes beside the tarball.
 RUN if [ "$WITH_ROADRUNNER" = "1" ]; then set -eux; \
       apt-get update; apt-get install -y --no-install-recommends git unzip; rm -rf /var/lib/apt/lists/*; \
       cd "$BOOTABLES/roadrunner"; composer install --no-interaction --no-progress; \

@@ -4,9 +4,8 @@ Benchmarks for the **Bootgly Progress Bar** CLI component — how fast the compo
 renders a fixed number of progress units in a tight loop, compared with the
 Symfony/Laravel ProgressBar.
 
-| ![](https://github.com/bootgly/bootgly_benchmarks/raw/main/Progress_Bar/results/bootgly-progress_bar-benchmark.1.png "Render 6x faster than Symfony / Laravel") |
-|:--:|
-| *Progress component (with Bar) — Render ≈ 7x faster than Symfony / Laravel* |
+> Progress component (with Bar) — renders 250,000 iterations ≈ 5.6x faster than the
+> Symfony / Laravel ProgressBar ([Results](#-results), measured 2026-12-03).
 
 ---
 
@@ -61,10 +60,14 @@ runs one fixed workload as a subprocess:
 
 | Workload | Description |
 |----------|-------------|
-| Progress render | **5,000 iterations**, fixed template (description + bar + percent + elapsed/eta/rate), throttle disabled for maximum render rate |
+| Progress render | **250,000 iterations**, fixed template (description + bar + percent + elapsed/eta/rate), throttle disabled for maximum render rate, terminal width fixed at 80 columns |
 
 Rendering-limiting settings are disabled so the measurement isolates raw render
 throughput — no application processing happens inside the loop.
+
+Both opponents set `COLUMNS=80` before rendering. Without it and without a TTY
+(`--format=json` writes the output to files), Symfony re-runs `stty -a` on every
+redraw, so the case would measure process spawning instead of rendering.
 
 ---
 
@@ -120,6 +123,10 @@ All commands run from the **bootgly** directory.
 # Both opponents, 3 iterations (best kept)
 ./bootgly test benchmark Progress_Bar --loads=default:* --opponents=bootgly,laravel --iterations=3
 
+# The published run: best of 3, output to files (JSON mode), in both opponent orders
+./bootgly test benchmark Progress_Bar --loads=default:* --opponents=bootgly,laravel --iterations=3 --format=json
+./bootgly test benchmark Progress_Bar --loads=default:* --opponents=laravel,bootgly --iterations=3 --format=json
+
 # Bootgly only
 ./bootgly test benchmark Progress_Bar --loads=default:* --opponents=bootgly
 ```
@@ -164,20 +171,25 @@ of iterations.
 
 ## 📊 Results
 
-> Bootgly Progress Bar is ≈ 7x faster than Laravel / Symfony Progress Bar.
+> Bootgly Progress Bar renders 250,000 iterations ≈ 5.6x faster than the Laravel / Symfony
+> Progress Bar.
 
 | Framework | Result | Position |
 |-----------|--------|----------|
-| Bootgly | 6.49s | 🥇 First (winner) |
-| Laravel / Symfony | 45s | 🥈 Second |
+| Bootgly | 1.95s | 🥇 First (winner) |
+| Laravel / Symfony | 11.01s | 🥈 Second |
 
-### Bootgly Progress Bar
+Measured **2026-12-03**: best of 3 per opponent, two passes with the opponent order flipped
+(Bootgly 1.948 s / 1.952 s, Laravel / Symfony 11.205 s / 11.006 s); output to files
+(`execution-stdio: isolated-files+closed-stdin`), `COLUMNS=80`.
 
-![bootgly-progress_bar-benchmark 1](https://github.com/bootgly/bootgly_benchmarks/raw/main/Progress_Bar/results/bootgly-progress_bar-benchmark.1.png)
-
-### Laravel / Symfony Progress Bar
-
-![laravel-progress_bar-benchmark 1](https://github.com/bootgly/bootgly_benchmarks/raw/main/Progress_Bar/results/laravel-progress_bar-benchmark.1.png)
+| Environment | |
+|-------------|--|
+| CPU | AMD Ryzen 7 7730U (8 cores / 16 threads), `performance` governor and EPP |
+| OS | Fedora, kernel 7.3.6 |
+| PHP | 8.5.13 NTS, OPcache + tracing JIT (CLI) |
+| Bootgly | 1.4.5-dev (`c39317c0`) |
+| Symfony Console | v7.4.8 (`bootables/laravel/composer.lock`) |
 
 Each run also saves a plain-text `.bench.marks` file at
 `bootgly/storage/tests/benchmarks/Progress_Bar/runs/<run-id>/marks/result_bench.marks`.

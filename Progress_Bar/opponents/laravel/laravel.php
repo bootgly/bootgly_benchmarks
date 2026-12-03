@@ -4,11 +4,16 @@
  * Bootgly Benchmarks — Progress_Bar — Laravel/Symfony Opponent
  * --------------------------------------------------------------------------
  *
- * Renders 5000 Progress Bar iterations using Symfony ProgressBar (via Laravel).
- * Outputs JSON benchmark result to stdout.
+ * Renders 250,000 Progress Bar iterations using Symfony ProgressBar (via Laravel).
+ * Result is written to BENCHMARK_RESULT_FILE (set by the Runner).
  *
  * Setup: run `composer install` inside bootables/laravel/ first.
  */
+
+// ! Fixed terminal width — both components honour COLUMNS. Without it and without a TTY
+//   (JSON mode writes to files), Symfony re-runs `stty -a` on every redraw, which measures
+//   process spawning instead of rendering.
+putenv('COLUMNS=80');
 
 $bootablesDir = __DIR__ . '/../../bootables/laravel';
 $bootglyDir = __DIR__ . '/../../../../bootgly';
@@ -35,7 +40,7 @@ use Symfony\Component\Console\Output\ConsoleOutput;
 Benchmark::$memory = true;
 
 $output = new ConsoleOutput();
-$progressBar = new ProgressBar($output, 5000, 0);
+$progressBar = new ProgressBar($output, 250000, 0);
 
 $progressBar->setFormat(<<<'TEMPLATE'
 %message%
@@ -55,10 +60,10 @@ Benchmark::start('progress');
 $progressBar->start();
 
 $i = 0;
-while ($i++ < 5000) {
+while ($i++ < 250000) {
    if ($i === 1) $progressBar->setMessage('Performing progress!');
-   if ($i === 2500) $progressBar->setMessage('There\'s only half left...');
-   if ($i === 4999) $progressBar->setMessage('Finished!!!');
+   if ($i === 125000) $progressBar->setMessage('There\'s only half left...');
+   if ($i === 249999) $progressBar->setMessage('Finished!!!');
    $progressBar->advance();
 }
 

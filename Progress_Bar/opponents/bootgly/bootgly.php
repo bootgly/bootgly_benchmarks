@@ -4,9 +4,14 @@
  * Bootgly Benchmarks — Progress_Bar — Bootgly Opponent
  * --------------------------------------------------------------------------
  *
- * Renders 5000 Progress Bar iterations using Bootgly CLI.
+ * Renders 250,000 Progress Bar iterations using Bootgly CLI.
  * Result is written to BENCHMARK_RESULT_FILE (set by the Runner).
  */
+
+// ! Fixed terminal width — both components honour COLUMNS. Without it and without a TTY
+//   (JSON mode writes to files), Symfony re-runs `stty -a` on every redraw, which measures
+//   process spawning instead of rendering.
+putenv('COLUMNS=80');
 
 $bootglyDir = __DIR__ . '/../../../../bootgly';
 
@@ -35,7 +40,7 @@ $Terminal = new Terminal;
 
 $Progress = new Progress($Terminal->Output);
 $Progress->throttle = 0.0;
-$Progress->total = 5000;
+$Progress->total = 250000;
 $Progress->template = <<<'TEMPLATE'
 @description;
 @current;/@total; [@bar;] @percent;%
@@ -53,12 +58,12 @@ Benchmark::start('progress');
 $Progress->start();
 
 $i = 0;
-while ($i++ < 5000) {
+while ($i++ < 250000) {
    if ($i === 1)
       $Progress->describe('@#red: Performing progress! @;');
-   if ($i === 2500)
+   if ($i === 125000)
       $Progress->describe('@#yellow: There\'s only half left... @;');
-   if ($i === 4999)
+   if ($i === 249999)
       $Progress->describe('@#green: Finished!!! @;');
    $Progress->advance();
 }

@@ -1,0 +1,106 @@
+[14:39:21] gate load1=0.47 busy=0.06 cores ok=3 procs=[] governor=performance
+[14:39:21] Phase B: Bootgly vs Laravel Rust
+[14:39:30]   contaminated: 1cpu plaintext bootgly foreign=0.76 cores (try 1), retrying
+[14:39:46]   contaminated: 1cpu plaintext bootgly foreign=0.80 cores (try 2), retrying
+[14:40:01]   contaminated: 1cpu plaintext bootgly foreign=0.78 cores (try 3), retrying
+[14:40:11]   B 1 1cpu plaintext bootgly 101469 2.50 2.76 507427 0 6.8 0.78 3 29.3 33.0
+[14:40:22]   B 1 1cpu plaintext laravel-go 24385 7.89 125.11 121763 0 36.2 0.13 1 21.8 39.9
+[14:40:32]   B 1 1cpu plaintext laravel-rust 28485 9.11 9.68 142249 0 30.5 0.21 1 18.5 25.0
+[14:40:42]   B 1 1cpu json laravel-go 21778 8.72 135.93 108705 0 41.0 0.12 1 21.8 39.8
+[14:40:52]   B 1 1cpu json laravel-rust 29277 8.85 9.44 146223 0 29.5 0.16 1 18.3 25.1
+[14:41:03]   contaminated: 1cpu json bootgly foreign=0.74 cores (try 1), retrying
+[14:41:18]   contaminated: 1cpu json bootgly foreign=0.77 cores (try 2), retrying
+[14:41:34]   contaminated: 1cpu json bootgly foreign=0.74 cores (try 3), retrying
+[14:41:44]   B 1 1cpu json bootgly 91660 2.93 3.16 458291 0 7.5 0.74 3 29.3 33.1
+[14:41:54]   contaminated: 1cpu chirps laravel-rust foreign=0.25 cores (try 1), retrying
+[14:42:10]   B 1 1cpu chirps laravel-rust 3594 18.65 23.70 17912 0 257.9 0.00 2 18.7 27.9
+[14:42:19]   B 1 1cpu chirps bootgly 2505 24.95 41.43 12465 0 378.7 0.00 1 29.3 45.0
+[14:42:30]   B 1 1cpu chirps laravel-go 2472 24.02 57.66 12297 0 374.1 0.00 1 21.8 34.4
+[14:42:41]   contaminated: 8cpu plaintext bootgly foreign=3.54 cores (try 1), retrying
+[14:42:57]   contaminated: 8cpu plaintext bootgly foreign=3.55 cores (try 2), retrying
+[14:43:13]   contaminated: 8cpu plaintext bootgly foreign=3.54 cores (try 3), retrying
+[14:43:23]   B 1 8cpu plaintext bootgly 443783 0.51 1.17 2221090 0 13.1 3.54 3 35.9 41.9
+[14:43:33]   contaminated: 8cpu plaintext laravel-go foreign=1.41 cores (try 1), retrying
+[14:43:49]   contaminated: 8cpu plaintext laravel-go foreign=1.41 cores (try 2), retrying
+[14:44:05]   contaminated: 8cpu plaintext laravel-go foreign=1.45 cores (try 3), retrying
+[14:44:15]   B 1 8cpu plaintext laravel-go 122217 0.30 57.23 611299 0 56.5 1.45 3 22.3 45.4
+[14:44:25]   contaminated: 8cpu plaintext laravel-rust foreign=1.54 cores (try 1), retrying
+[14:44:40]   contaminated: 8cpu plaintext laravel-rust foreign=1.54 cores (try 2), retrying
+[14:44:56]   contaminated: 8cpu plaintext laravel-rust foreign=1.53 cores (try 3), retrying
+[14:45:06]   B 1 8cpu plaintext laravel-rust 125405 2.01 4.44 627318 0 56.0 1.53 3 18.5 27.8
+[14:45:16]   contaminated: 8cpu json laravel-go foreign=1.28 cores (try 1), retrying
+[14:45:32]   contaminated: 8cpu json laravel-go foreign=1.36 cores (try 2), retrying
+[14:45:47]   contaminated: 8cpu json laravel-go foreign=1.32 cores (try 3), retrying
+[14:45:57]   B 1 8cpu json laravel-go 114620 0.34 58.38 573322 0 60.6 1.32 3 22.4 46.4
+[14:46:07]   contaminated: 8cpu json laravel-rust foreign=1.52 cores (try 1), retrying
+[14:46:23]   contaminated: 8cpu json laravel-rust foreign=1.55 cores (try 2), retrying
+[14:46:38]   contaminated: 8cpu json laravel-rust foreign=1.49 cores (try 3), retrying
+[14:46:48]   B 1 8cpu json laravel-rust 123622 2.04 4.40 618340 0 57.1 1.49 3 18.6 27.7
+[14:47:00]   contaminated: 8cpu json bootgly foreign=3.58 cores (try 1), retrying
+[14:47:16]   contaminated: 8cpu json bootgly foreign=3.57 cores (try 2), retrying
+[14:47:32]   contaminated: 8cpu json bootgly foreign=3.52 cores (try 3), retrying
+[14:47:42]   B 1 8cpu json bootgly 444742 0.54 1.03 2226214 0 13.0 3.52 3 35.8 43.3
+[14:47:52]   contaminated: 8cpu chirps laravel-rust foreign=1.33 cores (try 1), retrying
+[14:48:08]   contaminated: 8cpu chirps laravel-rust foreign=1.32 cores (try 2), retrying
+[14:48:23]   contaminated: 8cpu chirps laravel-rust foreign=1.32 cores (try 3), retrying
+[14:48:33]   B 1 8cpu chirps laravel-rust 11317 5.87 7.52 56552 0 576.8 1.32 3 18.5 34.9
+[14:48:43]   contaminated: 8cpu chirps bootgly foreign=1.27 cores (try 1), retrying
+[14:48:58]   contaminated: 8cpu chirps bootgly foreign=1.13 cores (try 2), retrying
+[14:49:13]   contaminated: 8cpu chirps bootgly foreign=1.29 cores (try 3), retrying
+[14:49:23]   B 1 8cpu chirps bootgly 9919 6.35 12.17 49552 0 752.5 1.29 3 35.9 71.1
+[14:49:34]   contaminated: 8cpu chirps laravel-go foreign=1.30 cores (try 1), retrying
+[14:49:49]   contaminated: 8cpu chirps laravel-go foreign=1.29 cores (try 2), retrying
+[14:50:05]   contaminated: 8cpu chirps laravel-go foreign=1.28 cores (try 3), retrying
+[14:50:15]   B 1 8cpu chirps laravel-go 7482 8.10 17.97 37365 0 794.3 1.28 3 22.3 40.4
+[14:50:25]   B 2 1cpu plaintext laravel-rust 27264 9.66 10.41 136137 0 31.9 0.20 1 18.3 25.0
+[14:50:35]   B 2 1cpu plaintext laravel-go 24680 7.73 123.91 123217 0 35.8 0.15 1 21.8 41.8
+[14:50:46]   contaminated: 1cpu plaintext bootgly foreign=0.74 cores (try 1), retrying
+[14:51:01]   contaminated: 1cpu plaintext bootgly foreign=0.70 cores (try 2), retrying
+[14:51:17]   contaminated: 1cpu plaintext bootgly foreign=0.74 cores (try 3), retrying
+[14:51:27]   B 2 1cpu plaintext bootgly 96445 2.64 2.91 482292 0 7.2 0.74 3 29.3 33.1
+[14:51:37]   contaminated: 1cpu json bootgly foreign=0.74 cores (try 1), retrying
+[14:51:53]   contaminated: 1cpu json bootgly foreign=0.77 cores (try 2), retrying
+[14:52:08]   contaminated: 1cpu json bootgly foreign=0.77 cores (try 3), retrying
+[14:52:18]   B 2 1cpu json bootgly 98463 2.59 2.87 492365 0 7.1 0.77 3 29.3 33.1
+[14:52:29]   B 2 1cpu json laravel-rust 27859 9.30 9.87 139134 0 31.2 0.17 1 18.4 25.0
+[14:52:39]   B 2 1cpu json laravel-go 21954 8.75 134.49 109606 0 40.7 0.11 1 21.8 42.5
+[14:52:49]   B 2 1cpu chirps laravel-go 2505 23.67 57.27 12464 0 369.9 0.00 1 21.8 34.8
+[14:52:59]   B 2 1cpu chirps bootgly 2472 25.33 42.82 12300 0 384.6 0.00 1 29.3 45.2
+[14:53:09]   B 2 1cpu chirps laravel-rust 3598 18.82 22.67 17933 0 257.6 0.00 1 18.8 28.1
+[14:53:19]   contaminated: 8cpu plaintext laravel-rust foreign=1.59 cores (try 1), retrying
+[14:53:35]   contaminated: 8cpu plaintext laravel-rust foreign=1.54 cores (try 2), retrying
+[14:53:50]   contaminated: 8cpu plaintext laravel-rust foreign=1.54 cores (try 3), retrying
+[14:54:00]   B 2 8cpu plaintext laravel-rust 126254 2.01 4.22 631598 0 55.9 1.54 3 19.1 28.0
+[14:54:11]   contaminated: 8cpu plaintext laravel-go foreign=1.40 cores (try 1), retrying
+[14:54:26]   contaminated: 8cpu plaintext laravel-go foreign=1.42 cores (try 2), retrying
+[14:54:42]   contaminated: 8cpu plaintext laravel-go foreign=1.43 cores (try 3), retrying
+[14:54:52]   B 2 8cpu plaintext laravel-go 123604 0.30 57.21 618356 0 56.0 1.43 3 22.3 45.4
+[14:55:02]   contaminated: 8cpu plaintext bootgly foreign=3.88 cores (try 1), retrying
+[14:55:19]   contaminated: 8cpu plaintext bootgly foreign=3.54 cores (try 2), retrying
+[14:55:35]   contaminated: 8cpu plaintext bootgly foreign=3.52 cores (try 3), retrying
+[14:55:45]   B 2 8cpu plaintext bootgly 446564 0.52 1.09 2234876 0 13.0 3.52 3 35.9 41.6
+[14:55:56]   contaminated: 8cpu json bootgly foreign=3.55 cores (try 1), retrying
+[14:56:12]   contaminated: 8cpu json bootgly foreign=3.53 cores (try 2), retrying
+[14:56:28]   contaminated: 8cpu json bootgly foreign=3.54 cores (try 3), retrying
+[14:56:38]   B 2 8cpu json bootgly 442232 0.53 1.19 2212933 0 13.1 3.54 3 35.9 43.6
+[14:56:49]   contaminated: 8cpu json laravel-rust foreign=1.51 cores (try 1), retrying
+[14:57:04]   contaminated: 8cpu json laravel-rust foreign=1.53 cores (try 2), retrying
+[14:57:20]   contaminated: 8cpu json laravel-rust foreign=1.49 cores (try 3), retrying
+[14:57:30]   B 2 8cpu json laravel-rust 123820 2.03 4.44 619371 0 57.0 1.49 3 18.9 27.5
+[14:57:40]   contaminated: 8cpu json laravel-go foreign=1.31 cores (try 1), retrying
+[14:57:56]   contaminated: 8cpu json laravel-go foreign=1.37 cores (try 2), retrying
+[14:58:11]   contaminated: 8cpu json laravel-go foreign=1.32 cores (try 3), retrying
+[14:58:21]   B 2 8cpu json laravel-go 113732 0.33 58.49 568980 0 61.1 1.32 3 22.3 44.1
+[14:58:31]   contaminated: 8cpu chirps laravel-go foreign=1.61 cores (try 1), retrying
+[14:58:47]   contaminated: 8cpu chirps laravel-go foreign=1.34 cores (try 2), retrying
+[14:59:02]   contaminated: 8cpu chirps laravel-go foreign=1.36 cores (try 3), retrying
+[14:59:12]   B 2 8cpu chirps laravel-go 7485 8.08 18.05 37384 0 797.7 1.36 3 22.4 41.4
+[14:59:22]   contaminated: 8cpu chirps bootgly foreign=1.31 cores (try 1), retrying
+[14:59:37]   contaminated: 8cpu chirps bootgly foreign=1.37 cores (try 2), retrying
+[14:59:52]   contaminated: 8cpu chirps bootgly foreign=1.38 cores (try 3), retrying
+[15:00:02]   B 2 8cpu chirps bootgly 10101 5.46 19.09 50479 0 736.9 1.38 3 35.9 71.8
+[15:00:13]   contaminated: 8cpu chirps laravel-rust foreign=1.31 cores (try 1), retrying
+[15:00:28]   contaminated: 8cpu chirps laravel-rust foreign=1.30 cores (try 2), retrying
+[15:00:44]   contaminated: 8cpu chirps laravel-rust foreign=1.30 cores (try 3), retrying
+[15:00:54]   B 2 8cpu chirps laravel-rust 11458 5.81 7.33 57258 0 570.6 1.30 3 18.8 34.8
+[15:00:55] Decoder restored; END results/2026-12-04

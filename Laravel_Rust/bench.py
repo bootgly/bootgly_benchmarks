@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Laravel Rust 0.1.0 vs Bootgly — the same Chirper API, the same MySQL, one machine.
+"""Laravel Rust 0.1.0 (and Laravel Go 0.1.1) vs Bootgly — the same Chirper API, the same MySQL, one machine.
+
+Memory: every cell records the servers' PSS (proportional set size, summed over all their processes,
+so the pages Bootgly's master and workers share count once) at rest right after start, and its peak
+under load, sampled every 0.5 s. MySQL is left out: all servers share it.
 
 An idle gate runs before anything starts, and every measured window is checked for foreign CPU:
 the machine's busy jiffies minus the server, mysqld + docker-proxy and oha itself. A window whose
@@ -14,6 +18,8 @@ Environment:
   LR_DIR        laravel-rust/ of laravel/laravel-framework-benchmarking-2026, patched and built
                 (cargo build --release) and migrated — see README.md
   BG_DIR        a Bootgly checkout with this folder's Chirper/ at projects/Benchmark/Chirper
+  GO_DIR        optional: laravel-go/ of the same repository, patched, built (./app) and migrated —
+                adds Laravel Go as a third server, on port 8002
   MYSQL         the MySQL container name (default: lrbench-mysql)
   LOADGEN       CPUs for oha (default: 8-15); the servers use 0 and 0-7
   FOREIGN_MAX   default 0.25 cores; LOAD_MAX default 0.5 (1-min loadavg)
@@ -34,6 +40,8 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 LR_DIR = os.environ['LR_DIR']
 BG_DIR = os.environ['BG_DIR']
+GO_DIR = os.environ.get('GO_DIR', '')
+SERVERS = ['laravel-rust', 'bootgly'] + (['laravel-go'] if GO_DIR else [])
 MYSQL_NAME = os.environ.get('MYSQL', 'lrbench-mysql')
 LOADGEN = os.environ.get('LOADGEN', '8-15')
 FOREIGN_MAX = float(os.environ.get('FOREIGN_MAX', '0.25'))
@@ -45,7 +53,7 @@ HZ = os.sysconf('SC_CLK_TCK')
 
 os.makedirs(OUT)
 TABLE = open(f'{OUT}/table.tsv', 'w')
-TABLE.write('phase\tpass\tscenario\tload\tvariant\treq/s\tp50ms\tp99ms\t2xx\tnon2xx\tsrv_us_req\tforeign_cores\ttries\n')
+TABLE.write('phase\tpass\tscenario\tload\tvariant\treq/s\tp50ms\tp99ms\t2xx\tnon2xx\tsrv_us_req\tforeign_cores\ttries\tidle_mb\tpeak_mb\n')
 
 
 def log(msg):
@@ -73,6 +81,19 @@ def ticks(pids):
       except (OSError, IndexError, ValueError):
          pass
    return t
+
+
+def pss(pids):
+   kb = 0
+   for p in pids:
+      try:
+         for line in open(f'/proc/{p}/smaps_rollup'):
+            if line.startswith('Pss:'):
+               kb += int(line.split()[1])
+               break
+      except (OSError, ValueError):
+         pass
+   return kb / 1024
 
 
 def foreign_procs():
@@ -126,6 +147,11 @@ def start(name, cpus, workers, pool):
       P = subprocess.Popen(['taskset', '-c', cpus, './target/release/chirper-laravel-rust', 'serve'], cwd=LR_DIR,
                            env=env, stdout=open(f'{OUT}/laravel-rust.log', 'a'), stderr=subprocess.STDOUT)
       port = 8000
+   elif name == 'laravel-go':
+      env = dict(os.environ, DB_MAX_CONNECTIONS=str(pool))
+      P = subprocess.Popen(['taskset', '-c', cpus, './app'], cwd=GO_DIR,
+                           env=env, stdout=open(f'{OUT}/laravel-go.log', 'a'), stderr=subprocess.STDOUT)
+      port = 8002
    else:
       env = dict(os.environ, BOOTGLY_WORKERS=str(workers), DB_POOL_MAX=str(pool))
       subprocess.run(['taskset', '-c', cpus, 'timeout', '30', 'php', 'bootgly', 'project', 'Benchmark/Chirper', 'start'],
@@ -144,7 +170,7 @@ def start(name, cpus, workers, pool):
 
 
 def stop(name, P):
-   if name == 'laravel-rust':
+   if name in ('laravel-rust', 'laravel-go'):
       if P is not None:
          P.send_signal(signal.SIGTERM)
          try:
@@ -176,6 +202,8 @@ def target(load, port):
 def measure(phase, npass, scenario, load, variant, port, pids, seconds):
    conns, args = target(load, port)
    oha = ['taskset', '-c', LOADGEN, 'oha', '--no-tui', '-c', str(conns)]
+   time.sleep(1)
+   idle = pss(pids)   # at rest: started, before any load
    subprocess.run(oha + ['-z', '2s'] + args, capture_output=True)   # warmup
    for tries in range(1, 4):
       gov = open('/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor').read().strip()
@@ -185,8 +213,12 @@ def measure(phase, npass, scenario, load, variant, port, pids, seconds):
       out = f'{OUT}/{phase}{npass}-{scenario}-{load}-{variant}.json'
       r0 = resource.getrusage(resource.RUSAGE_CHILDREN)
       b0, s0, m0, w0 = busy(), ticks(pids), ticks(MYSQL), time.monotonic()
-      subprocess.run(oha + ['-z', f'{seconds}s', '--output-format', 'json'] + args,
-                     stdout=open(out, 'w'), stderr=subprocess.DEVNULL)
+      O = subprocess.Popen(oha + ['-z', f'{seconds}s', '--output-format', 'json'] + args,
+                           stdout=open(out, 'w'), stderr=subprocess.DEVNULL)
+      peak = 0.0
+      while O.poll() is None:
+         peak = max(peak, pss(pids))
+         time.sleep(0.5)
       b1, s1, m1, w1 = busy(), ticks(pids), ticks(MYSQL), time.monotonic()
       r1 = resource.getrusage(resource.RUSAGE_CHILDREN)
       oha_ticks = ((r1.ru_utime + r1.ru_stime) - (r0.ru_utime + r0.ru_stime)) * HZ
@@ -202,7 +234,8 @@ def measure(phase, npass, scenario, load, variant, port, pids, seconds):
       log(f'  contaminated: {scenario} {load} {variant} foreign={foreign:.2f} cores (try {tries}), retrying')
       time.sleep(10)
    row = [phase, npass, scenario, load, variant, f"{d['summary']['requestsPerSec']:.0f}", f"{(p.get('p50') or 0) * 1000:.2f}",
-          f"{(p.get('p99') or 0) * 1000:.2f}", ok, bad, f'{srv:.1f}', f'{foreign:.2f}', tries]
+          f"{(p.get('p99') or 0) * 1000:.2f}", ok, bad, f'{srv:.1f}', f'{foreign:.2f}', tries,
+          f'{idle:.1f}', f'{peak:.1f}']
    TABLE.write('\t'.join(map(str, row)) + '\n')
    TABLE.flush()
    log('  ' + ' '.join(map(str, row)))
@@ -230,21 +263,26 @@ try:
       log(f'responses identical: {bodies.get("base") == bodies.get("fix")}')
 
    if 'B' in PHASES:
-      log('Phase B: Bootgly vs Laravel Rust')
+      log(f'Phase B: {" vs ".join(SERVERS)}')
       cell = 0
       for npass in (1, 2):
          for label, cpus, workers, pbg, plr in (('1cpu', '0', 1, 20, 20), ('8cpu', '0-7', 8, 3, 24)):
             for load in ('plaintext', 'json', 'chirps'):
                cell += 1
-               order = ['laravel-rust', 'bootgly'] if (cell + npass) % 2 else ['bootgly', 'laravel-rust']
+               # The server that goes first rotates per cell (6 cells a pass, so a cell keeps its
+               # rotation); pass 2 runs each cell's order backwards
+               k = cell % len(SERVERS)
+               order = SERVERS[k:] + SERVERS[:k]
+               if npass == 2:
+                  order.reverse()
                for name in order:
-                  P, port, pids = start(name, cpus, workers, plr if name == 'laravel-rust' else pbg)
+                  P, port, pids = start(name, cpus, workers, pbg if name == 'bootgly' else plr)
                   if port is None:
                      continue
                   measure('B', npass, label, load, name, port, pids, 5)
                   stop(name, P)
 finally:
    shutil.copy(ORIGINAL, DEC)
-   log(f'Decoder restored; END {OUT}')
+   log(f'Decoder restored; END {os.path.relpath(OUT, HERE)}')
    TABLE.close()
    print(open(f'{OUT}/table.tsv').read())

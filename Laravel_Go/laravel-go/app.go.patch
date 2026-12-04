@@ -1,0 +1,28 @@
+diff --git a/laravel-go/bootstrap/app.go b/laravel-go/bootstrap/app.go
+index 25cd32e..4487edf 100644
+--- a/laravel-go/bootstrap/app.go
++++ b/laravel-go/bootstrap/app.go
+@@ -6,6 +6,7 @@ import (
+ 	"go.laravel.com/db"
+ 	"go.laravel.com/db/mysql"
+ 	"go.laravel.com/routing"
++	"go.laravel.com/web"
+ 
+ 	"chirper/database/migrations"
+ 	"chirper/handlers/chirps"
+@@ -15,6 +16,15 @@ func Options() laravel.Options {
+ 	return laravel.Options{
+ 		Routes: laravel.Routes{
+ 			Health: "/up",
++			// Added for the local Bootgly comparison (TechEmpower-style).
++			Bare: func(route *routing.Router, _ *config.Config) {
++				route.Get("/plaintext", func(_ *web.Request) *web.Response {
++					return web.Text("Hello, World!")
++				})
++				route.Get("/json", func(_ *web.Request) *web.Response {
++					return web.JSON(map[string]string{"message": "Hello, World!"})
++				})
++			},
+ 			API: func(route *routing.Router, _ *config.Config) {
+ 				route.Get("/v1/chirps", chirps.Index)
+ 				route.Get("/v1/chirps/{chirp}", chirps.Show)

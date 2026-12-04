@@ -175,7 +175,10 @@ LR_DIR=/path/to/laravel-framework-benchmarking-2026/laravel-rust BG_DIR=/path/to
 ```
 
 `PHASES=AB` with `DECODER_BASE` and `DECODER_FIX` (two `Decoder.php` files) adds the Decoder A/B;
-`LOADGEN`, `FOREIGN_MAX` and `LOAD_MAX` change the load-generator CPUs and the gate.
+`GO_DIR` adds Laravel Go as a third server (see the [Laravel Go benchmark](../Laravel_Go/));
+`LOADGEN`, `FOREIGN_MAX` and `LOAD_MAX` change the load-generator CPUs and the gate. Runs after
+2026-12-02 also record each server's memory (`idle_mb`, `peak_mb`: PSS summed over its processes,
+at rest and at peak under load).
 
 ---
 

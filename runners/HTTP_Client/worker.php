@@ -203,10 +203,6 @@ function runWorker (
 
    // @ Register HTTP hooks
    $Client
-      ->on(Events::ClientConnect, function () use (&$scheduled): void {
-         // @ One initial request is scheduled for each established connection.
-         $scheduled++;
-      })
       ->on(Events::WorkerStarted, function (HTTP_Client_CLI $Client)
          use (
             $method,
@@ -216,6 +212,7 @@ function runWorker (
             $duration,
             $Channel,
             &$requestIndex,
+            &$scheduled,
             &$connectionFailed,
             &$originNS,
             &$deadlineNS,
@@ -236,6 +233,9 @@ function runWorker (
             $connected++;
          }
          $connectionFailed = $workerConnections - $connected;
+         // ! One initial request for each. A connection dialed later carries a
+         //   request the callback has counted already
+         $scheduled += $connected;
 
          if (\is_resource($Channel)) {
             $window = MeasurementBarrier::signal($Channel, $connected);

@@ -115,7 +115,6 @@ final class WorkerResult
          return new Result(accounting: false);
       }
 
-      /** @var array<int,int> $statuses */
       /** @var array<string,int> $failures */
       /** @var array<string,int> $censors */
       /** @var array<string,int> $writeFailures */

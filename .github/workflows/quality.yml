@@ -29,8 +29,13 @@ concurrency:
 
 jobs:
   quality:
+    name: quality (php ${{ matrix.php }})
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.5', '8.6']
 
     steps:
       - name: Checkout bootgly_benchmarks
@@ -50,7 +55,7 @@ jobs:
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: ${{ matrix.php }}
           ini-file: 'development'
           ini-values: disable_functions=""
           extensions: mbstring, pcntl, posix, sockets

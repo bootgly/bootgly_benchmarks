@@ -37,6 +37,7 @@ final class WorkerSweep
          ? null
          : \array_map(Configs::slug(...), $Configs->opponents);
       $Include = static fn (string $file): mixed => include $file;
+      /** @var array<int,array<string,mixed>> $loads */
       $loads = [];
 
       foreach ($Runner->loads as $index => $Load) {
@@ -48,6 +49,7 @@ final class WorkerSweep
          if (!\is_array($load)) {
             throw new \RuntimeException("Invalid benchmark load data: {$Load->label}.");
          }
+         /** @var array<string,mixed> $load */
          $loads[$index] = $load;
       }
 

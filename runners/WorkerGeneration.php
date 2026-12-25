@@ -182,6 +182,7 @@ final class WorkerGeneration
       }
 
       $expected = $this->normalize($baseline['expected']);
+      $observedBefore = $this->normalize($baseline['observed']);
       $before = [];
       foreach ($baseline['workers'] as $worker) {
          if (!is_array($worker) || !is_string($worker['fingerprint'] ?? null)) {
@@ -223,7 +224,7 @@ final class WorkerGeneration
          $terminal['observed'] = array_keys($scan);
          $terminal['changes']['missing'] = array_values(array_diff($expected, array_keys($scan)));
 
-         $new = array_values(array_diff($terminal['observed'], $baseline['observed']));
+         $new = array_values(array_diff($terminal['observed'], $observedBefore));
          foreach ($scan as $fingerprint => $lease) {
             if ($lease['locked'] === true && !isset($before[$fingerprint])) {
                $new[] = $fingerprint;

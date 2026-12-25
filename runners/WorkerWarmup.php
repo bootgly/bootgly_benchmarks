@@ -1280,8 +1280,8 @@ final class WorkerWarmup
       }
       $timeout = min($this->timeout, $remaining);
       $seconds = (int) $timeout;
-      $microseconds = (int) (($timeout - $seconds) * 1_000_000);
-      if ($seconds === 0 && $microseconds === 0) {
+      $microseconds = (int) (($timeout - (float) $seconds) * 1_000_000.0);
+      if ($seconds <= 0 && $microseconds <= 0) {
          $microseconds = 1;
       }
       stream_set_timeout($socket, $seconds, $microseconds);
@@ -1304,8 +1304,8 @@ final class WorkerWarmup
          }
          $timeout = min($this->timeout, $remaining);
          $seconds = (int) $timeout;
-         $microseconds = (int) (($timeout - $seconds) * 1_000_000);
-         if ($seconds === 0 && $microseconds === 0) {
+         $microseconds = (int) (($timeout - (float) $seconds) * 1_000_000.0);
+         if ($seconds <= 0 && $microseconds <= 0) {
             $microseconds = 1;
          }
          stream_set_timeout($socket, $seconds, $microseconds);
@@ -1354,8 +1354,8 @@ final class WorkerWarmup
          $bounded = $remaining <= $this->timeout;
          $timeout = min($this->timeout, $remaining);
          $seconds = (int) $timeout;
-         $microseconds = (int) (($timeout - $seconds) * 1_000_000);
-         if ($seconds === 0 && $microseconds === 0) {
+         $microseconds = (int) (($timeout - (float) $seconds) * 1_000_000.0);
+         if ($seconds <= 0 && $microseconds <= 0) {
             $microseconds = 1;
          }
          stream_set_timeout($socket, $seconds, $microseconds);

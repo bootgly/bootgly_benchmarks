@@ -152,7 +152,6 @@ final class WorkerTelemetry
          return null;
       }
 
-      /** @var array<int,int> $statuses */
       /** @var array<string,int> $failures */
       /** @var array<string,int> $censors */
       /** @var array<string,int> $writeFailures */

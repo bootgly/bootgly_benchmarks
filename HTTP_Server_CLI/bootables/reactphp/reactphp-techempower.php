@@ -165,7 +165,7 @@ function serve (string $host, int $port): void
                );
 
             case '/query':
-               $queries = clamp(query_param($Request, 'queries'));
+               $queries = clamp_count(query_param($Request, 'queries'));
                $Promises = [];
                while ($queries-- > 0) {
                   $Promises[] = fetchWorld($Client, mt_rand(1, 10000));
@@ -207,7 +207,7 @@ function serve (string $host, int $port): void
                   });
 
             case '/updates':
-               $queries = clamp(query_param($Request, 'queries'));
+               $queries = clamp_count(query_param($Request, 'queries'));
                $Promises = [];
                while ($queries-- > 0) {
                   $Promises[] = fetchWorld($Client, mt_rand(1, 10000))->then(static function (array $World): array {
@@ -254,7 +254,7 @@ function serve (string $host, int $port): void
                });
 
             case '/cached-queries':
-               $count = clamp(query_param($Request, 'count'));
+               $count = clamp_count(query_param($Request, 'count'));
                $max = count($CachedWorlds);
                if ($max === 0) {
                   return json('[]', $identity);
@@ -331,7 +331,7 @@ function fetchWorld (Client $Client, int $id): PromiseInterface
  * Clamp helper: TFB queries/count param, max(1, min(500, (int) $value)),
  * missing/invalid => 1.
  */
-function clamp (mixed $value): int
+function clamp_count (mixed $value): int
 {
    if (is_array($value)) {
       $value = $value[0] ?? 1;

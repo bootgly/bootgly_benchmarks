@@ -151,16 +151,31 @@ RUN set -eux; \
 COPY . /bootgly_benchmarks/
 
 # # Opponents
-# ! Swoole — cross-framework opponent (also the runtime Hyperf is built on). pdo_pgsql
-#   is already installed above; here only the swoole pecl build deps are added + purged.
+# ! Swoole — cross-framework opponent (also the runtime Hyperf and Laravel Octane
+#   are built on). pdo_pgsql is already installed above. Built from a pinned,
+#   checksummed source tarball via phpize (no `pecl` dependency, since
+#   `php:8.6-nts-bookworm` drops pecl). Swoole 6.3.x refuses PHP >= 8.6; on
+#   PHP 8.6+ build from the pinned 6.4 branch commit that supports PHP 8.3–8.6
+#   until a stable Swoole 6.4.0 release ships.
 RUN if [ "$WITH_SWOOLE" = "1" ] || [ "$WITH_HYPERF" = "1" ] || [ "$WITH_LARAVEL_OCTANE" = "1" ]; then set -eux; \
       apt-get update; \
-      apt-get install -y --no-install-recommends $PHPIZE_DEPS libbrotli-dev libssl-dev; \
-      pecl install swoole; \
+      apt-get install -y --no-install-recommends $PHPIZE_DEPS libbrotli1 libbrotli-dev libssl-dev; \
+      if php -r 'exit(PHP_VERSION_ID >= 80600 ? 0 : 1);'; then \
+        SWOOLE_URL='https://github.com/swoole/swoole-src/archive/1ca21981cb498e7d295b69b840a8bbf6603f68db.tar.gz'; \
+        SWOOLE_SHA256='cd3d62fb63a66f7771fe690d84af18de7b3ad15f1b39454289f4e459bccdb4da'; \
+      else \
+        SWOOLE_URL='https://github.com/swoole/swoole-src/archive/refs/tags/v6.3.3.tar.gz'; \
+        SWOOLE_SHA256='c04c4f5685d7bbeb99408af43d0cb773243e8be1edfa681b3ef3176ee71a1308'; \
+      fi; \
+      curl -fsSL "$SWOOLE_URL" -o /tmp/swoole.tar.gz; \
+      echo "${SWOOLE_SHA256}  /tmp/swoole.tar.gz" | sha256sum -c -; \
+      mkdir -p /tmp/swoole; \
+      tar -xzf /tmp/swoole.tar.gz -C /tmp/swoole --strip-components=1; \
+      (cd /tmp/swoole && phpize && ./configure && make -j"$(nproc)" && make install); \
       docker-php-ext-enable swoole; \
       printf 'swoole.use_shortname=Off\n' > /usr/local/etc/php/conf.d/zz-swoole.ini; \
       apt-get purge -y $PHPIZE_DEPS libbrotli-dev libssl-dev; \
-      rm -rf /var/lib/apt/lists/* /tmp/pear; \
+      rm -rf /var/lib/apt/lists/* /tmp/swoole /tmp/swoole.tar.gz /tmp/pear; \
     fi
 
 # ! Workerman — pure-PHP, composer vendor only
